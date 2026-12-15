@@ -2,72 +2,122 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lista de Crochê</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
   <div class="made-by">*Made by nanagois</div>
 
+  <header>
+    <h1>Peças de crochê ❤️</h1>
 
-  <h1>Meu cantinho 💗</h1>
-  <button onclick="logout()">Sair</button>
+    <div class="menu-container">
+      <button id="menuButton" onclick="toggleMenu()">☰</button>
 
+      <div id="menu" class="menu">
+        <button onclick="mostrarPagina('inicio')">Início</button>
+        <button onclick="mostrarPagina('linhas')">Baú de linhas</button>
+        <button onclick="mostrarPagina('adicionar')">Adicionar peça</button>
+        <button onclick="logout()">Sair</button>
+      </div>
+    </div>
+  </header>
 
-  <form id="form" class="form-box">
-
-    <label>
-      Imagem:
-      <input type="file" id="image" accept="image/*" required>
-    </label>
-
-    <label>
-      Linha:
-      <input type="text" id="linha" required>
-    </label>
-
-    <label>
-      Cor:
-      <input type="text" id="cor" required>
-    </label>
-
-    <label>
-      Link:
-      <input type="url" id="link" required>
-    </label>
-
-    <button type="submit">Adicionar 💕</button>
-  </form>
+  <!-- INÍCIO -->
+  <main id="paginaInicio">
 
   <div id="gallery" class="gallery"></div>
 
-  <!-- Firebase -->
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+</main>
 
+  <!-- ADICIONAR PEÇA -->
+  <main id="paginaAdicionar" style="display:none">
 
-<script>
-  const firebaseConfig = {
-    apiKey: "AIzaSyCgi_S_tix76Abbi1rF-vZq8zixsGn1G8E",
-    authDomain: "site-croche.firebaseapp.com",
-    projectId: "site-croche",
-    storageBucket: "site-croche.firebasestorage.app",
-    messagingSenderId: "679960173487",
-    appId: "1:679960173487:web:269768a9c99f318185ad5a"
-  };
+    <h2>💕 Adicionar peça</h2>
 
-  firebase.initializeApp(firebaseConfig);
-  const auth = firebase.auth();
-  const db = firebase.firestore();
+    <form id="form" class="form-box">
 
-  auth.onAuthStateChanged(user => {
-    if (!user) {
-      window.location.href = "login.html";
-    }
-  });
-</script>
+      <label>Imagem:
+        <input type="file" id="image" accept="image/*" required>
+      </label>
 
+      <label>Linha:
+        <input type="text" id="linha" required>
+      </label>
+
+      <label>Cor:
+        <input type="text" id="cor" required>
+      </label>
+
+      <label>Link:
+        <input type="url" id="link" required>
+      </label>
+
+      <button type="submit">Adicionar 💕</button>
+    </form>
+
+    <h2>Criar pasta 💕</h2>
+
+  <form id="formPasta" class="form-box">
+    <input
+      type="text"
+      id="nomePasta"
+      placeholder="Nome da nova pasta"
+      required
+    >
+
+    <button type="submit">Criar pasta</button>
+  </form>
+
+  </main>
+
+  <!-- BAÚ DE LINHAS -->
+  <main id="paginaLinhas" style="display:none">
+
+    <h2>🧶 Meu baú de linhas</h2>
+
+    <form id="formLinha" class="form-box">
+
+      <input type="text" id="nomeLinha"
+        placeholder="Nome ou tipo da linha" required>
+
+      <input type="text" id="corLinha"
+        placeholder="Cor da linha" required>
+
+      <input type="number" id="quantidadeLinha"
+        placeholder="Quantidade" min="0" required>
+
+      <button type="submit">Adicionar ao baú</button>
+    </form>
+
+    <div id="listaLinhas" class="gallery"></div>
+
+  </main>
+
+  <!-- FIREBASE -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCgi_S_tix76Abbi1rF-vZq8zixsGn1G8E",
+      authDomain: "site-croche.firebaseapp.com",
+      projectId: "site-croche",
+      storageBucket: "site-croche.firebasestorage.app",
+      messagingSenderId: "679960173487",
+      appId: "1:679960173487:web:269768a9c99f318185ad5a"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+  </script>
 
   <script src="script.js"></script>
+
 </body>
 </html>
