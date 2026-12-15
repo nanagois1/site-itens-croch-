@@ -365,3 +365,55 @@ button {
     pointer-events: auto;
   }
 }
+/* SELEÇÃO DE PEÇAS PARA PASTAS */
+
+.lista-selecao-pecas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 12px;
+  margin: 15px 0;
+}
+
+.item-selecao-pasta {
+  display: block;
+  position: relative;
+  cursor: pointer;
+  border: 3px solid transparent;
+  border-radius: 12px;
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+  transition: .2s;
+}
+
+.item-selecao-pasta input {
+  display: none;
+}
+
+.item-selecao-pasta img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 9px;
+  margin: 0;
+}
+
+.item-selecao-pasta.selecionado {
+  border-color: var(--primary);
+  transform: scale(.96);
+}
+
+.item-selecao-pasta.selecionado::after {
+  content: "✓";
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: var(--primary);
+  color: white;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: bold;
+}
