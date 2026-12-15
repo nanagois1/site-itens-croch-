@@ -1,9 +1,15 @@
 const form = document.getElementById("form");
 const gallery = document.getElementById("gallery");
+const formLinha = document.getElementById("formLinha");
+const listaLinhas = document.getElementById("listaLinhas");
+const formPasta = document.getElementById("formPasta");
 
 let userId = null;
+let itens = [];
+let pastas = [];
 
-/* QUANDO O USUÁRIO LOGAR */
+/* AUTENTICAÇÃO */
+
 auth.onAuthStateChanged(user => {
   if (!user) {
     window.location.href = "login.html";
@@ -12,113 +18,617 @@ auth.onAuthStateChanged(user => {
 
   userId = user.uid;
 
-  // aplica tema do usuário
-  db.collection("users")
-    .doc(userId)
-    .get()
-    .then(doc => {
-      if (doc.exists && doc.data().theme) {
-        document.documentElement.style
-          .setProperty("--primary", doc.data().theme);
-      }
-    });
+  db.collection("users").doc(userId).get().then(doc => {
+    if (doc.exists && doc.data().theme) {
+      document.documentElement.style.setProperty(
+        "--primary", doc.data().theme
+      );
+    }
+  });
 
   carregarItens();
+  carregarLinhas();
+  carregarPastas();
+
+  const pagina = localStorage.getItem("paginaAtual") || "inicio";
+  mostrarPagina(pagina);
 });
 
-/* CARREGA ITENS DO FIRESTORE */
-function carregarItens() {
-  gallery.innerHTML = "";
+/* NAVEGAÇÃO */
 
-  db.collection("users")
-    .doc(userId)
-    .collection("items")
-    .orderBy("createdAt")
-    .get()
-    .then(snapshot => {
-      snapshot.forEach(doc => {
-        createCard({ id: doc.id, ...doc.data() });
-      });
-    });
+function toggleMenu() {
+  document.getElementById("menu").classList.toggle("aberto");
 }
 
-/* ADICIONA ITEM */
-form.addEventListener("submit", function (e) {
+function mostrarPagina(pagina) {
+  localStorage.setItem("paginaAtual", pagina);
+
+  document.getElementById("menu").classList.remove("aberto");
+
+  document.getElementById("paginaInicio").style.display =
+    pagina === "inicio" ? "block" : "none";
+
+  document.getElementById("paginaAdicionar").style.display =
+    pagina === "adicionar" ? "block" : "none";
+
+  document.getElementById("paginaLinhas").style.display =
+    pagina === "linhas" ? "block" : "none";
+
+  if (pagina === "inicio") {
+    mostrarConteudoInicio();
+  }
+}
+
+/* PEÇAS */
+
+async function carregarItens() {
+  if (!userId) return;
+
+  try {
+    const snapshot = await db.collection("users")
+      .doc(userId)
+      .collection("items")
+      .orderBy("createdAt")
+      .get();
+
+    itens = snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    }));
+
+    mostrarItens();
+  } catch (error) {
+    console.error(error);
+    throw error;
+  }
+}
+
+function mostrarItens() {
+  mostrarConteudoInicio();
+}
+
+form.addEventListener("submit", async e => {
   e.preventDefault();
 
-  const imageInput = document.getElementById("image");
-  const linha = document.getElementById("linha").value;
-  const cor = document.getElementById("cor").value;
-  const link = document.getElementById("link").value;
+  if (!userId) return;
 
-  const file = imageInput.files[0];
+  const file = document.getElementById("image").files[0];
   if (!file) return;
 
   const reader = new FileReader();
 
-  reader.onload = function () {
-    db.collection("users")
-      .doc(userId)
-      .collection("items")
-      .add({
-        image: reader.result,
-        linha,
-        cor,
-        link,
-        createdAt: firebase.firestore.FieldValue.serverTimestamp()
-      })
-      .then(() => {
-        form.reset();
-        carregarItens();
-      });
+  reader.onload = async () => {
+    try {
+      await db.collection("users")
+        .doc(userId)
+        .collection("items")
+        .add({
+          image: reader.result,
+          linha: document.getElementById("linha").value.trim(),
+          cor: document.getElementById("cor").value.trim(),
+          link: document.getElementById("link").value.trim(),
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+      form.reset();
+      await carregarItens();
+      mostrarPagina("inicio");
+
+    } catch (error) {
+      console.error(error);
+      alert("Erro ao adicionar peça.");
+    }
   };
 
   reader.readAsDataURL(file);
 });
 
-/* CRIA CARD */
-function createCard(item) {
+async function removerItem(id) {
+  if (!confirm("Deseja remover esta peça?")) return;
+
+  try {
+    await db.collection("users")
+      .doc(userId)
+      .collection("items")
+      .doc(id)
+      .delete();
+
+    await carregarItens();
+
+    const pastaAberta = pastas.find(p =>
+      gallery.querySelector(".titulo-pasta")?.textContent === p.nome
+    );
+
+    if (pastaAberta) abrirPasta(pastaAberta);
+
+  } catch (error) {
+    console.error(error);
+    alert("Erro ao remover peça.");
+  }
+}
+
+/* PASTAS */
+
+formPasta.addEventListener("submit", async e => {
+  e.preventDefault();
+
+  if (!userId) return;
+
+  const nome = document.getElementById("nomePasta").value.trim();
+
+  if (!nome) return;
+
+  try {
+    await db.collection("users")
+      .doc(userId)
+      .collection("pastas")
+      .add({
+        nome,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+    formPasta.reset();
+    await carregarPastas();
+    mostrarPagina("inicio");
+
+  } catch (error) {
+    console.error(error);
+    alert("Erro ao criar pasta.");
+  }
+});
+
+async function carregarPastas() {
+  if (!userId) return;
+
+  try {
+    const snapshot = await db.collection("users")
+      .doc(userId)
+      .collection("pastas")
+      .orderBy("createdAt")
+      .get();
+
+    pastas = snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    }));
+
+    mostrarPastas();
+
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+function mostrarPastas() {
+  mostrarConteudoInicio();
+}
+
+/* PÁGINA INICIAL */
+
+function mostrarConteudoInicio() {
+  gallery.innerHTML = "";
+
+  // Primeiro aparecem as pastas
+  pastas.forEach(pasta => {
+    const card = document.createElement("div");
+    card.className = "card pasta-card";
+
+    const fundo = document.createElement("div");
+    fundo.className = "pasta-fundo";
+
+    const info = document.createElement("div");
+    info.className = "info";
+
+    const titulo = document.createElement("h3");
+    titulo.textContent = pasta.nome;
+
+    const pecasDaPasta = itens.filter(
+  item => item.pastaId === pasta.id
+);
+
+const previa = document.createElement("div");
+previa.className = "previa-pasta";
+
+pecasDaPasta.slice(0, 4).forEach(item => {
+  const imagem = document.createElement("img");
+  imagem.src = item.image;
+  imagem.alt = "";
+  previa.appendChild(imagem);
+});
+
+if (pecasDaPasta.length === 0) {
+  previa.textContent = "Pasta vazia";
+}
+
+    const abrir = document.createElement("button");
+    abrir.textContent = "Abrir pasta";
+    abrir.onclick = () => abrirPasta(pasta);
+
+    info.append(titulo, previa, abrir);
+    card.append(fundo, info);
+
+    gallery.appendChild(card);
+  });
+
+  // Depois aparecem somente as peças que estão soltas
+  const pecasSoltas = itens.filter(item => !item.pastaId);
+
+  pecasSoltas.forEach(item => {
+    gallery.appendChild(criarCardPeca(item, false));
+  });
+}
+
+/* CARTÃO DE PEÇA */
+
+function criarCardPeca(item, dentroDaPasta, pasta = null) {
   const card = document.createElement("div");
-  card.classList.add("card");
+  card.className = "card";
 
   const img = document.createElement("img");
   img.src = item.image;
 
   const info = document.createElement("div");
-  info.classList.add("info");
+  info.className = "info";
 
-  info.innerHTML = `
-    <p><strong>Linha:</strong> ${item.linha}</p>
-    <p><strong>Cor:</strong> ${item.cor}</p>
-    <p>
-      <strong>Link:</strong>
-      <a href="${item.link}" target="_blank">abrir 🔗</a>
-    </p>
-    <button>Remover 🗑️</button>
-  `;
+  const linha = document.createElement("p");
+  linha.textContent = "Linha: " + item.linha;
 
-  info.querySelector("button").addEventListener("click", () => {
-    removerItem(item.id);
-    card.remove();
+  const cor = document.createElement("p");
+  cor.textContent = "Cor: " + item.cor;
+
+  info.append(linha, cor);
+
+  if (item.link) {
+    const link = document.createElement("a");
+    link.href = item.link;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = "Abrir link";
+    info.appendChild(link);
+  }
+
+  if (dentroDaPasta && pasta) {
+    const retirar = document.createElement("button");
+    retirar.textContent = "Retirar da pasta";
+    retirar.onclick = () => retirarDaPasta(item, pasta);
+    info.appendChild(retirar);
+  }
+
+  const remover = document.createElement("button");
+  remover.textContent = "Remover";
+  remover.onclick = () => removerItem(item.id);
+
+  info.appendChild(remover);
+  card.append(img, info);
+
+  return card;
+}
+
+/* ABRIR PASTA */
+
+function abrirPasta(pasta) {
+  gallery.innerHTML = "";
+
+  const voltar = document.createElement("button");
+  voltar.textContent = "← Voltar";
+  voltar.onclick = mostrarConteudoInicio;
+
+  const titulo = document.createElement("h2");
+  titulo.className = "titulo-pasta";
+  titulo.textContent = pasta.nome;
+
+  // Botão de adicionar peças
+  const botaoAdicionar = document.createElement("button");
+  botaoAdicionar.textContent = "+ Adicionar peças";
+
+  const apagarPasta = document.createElement("button");
+apagarPasta.textContent = "Apagar somente a pasta";
+apagarPasta.onclick = () => excluirPasta(pasta, false);
+
+const apagarTudo = document.createElement("button");
+apagarTudo.textContent = "Apagar pasta e todas as peças";
+apagarTudo.onclick = () => excluirPasta(pasta, true);
+
+  const areaAdicionar = document.createElement("div");
+  areaAdicionar.className = "area-adicionar-pasta";
+  areaAdicionar.style.display = "none";
+
+  botaoAdicionar.onclick = () => {
+    const estaAberto = areaAdicionar.style.display !== "none";
+
+    areaAdicionar.style.display = estaAberto ? "none" : "block";
+    botaoAdicionar.textContent = estaAberto
+      ? "+ Adicionar peças"
+      : "− Fechar seleção";
+  };
+
+  // Lista das peças que ainda estão fora de pastas
+  const pecasSoltas = itens.filter(item => !item.pastaId);
+
+  const tituloSelecao = document.createElement("h3");
+  tituloSelecao.textContent = "Escolha as peças para adicionar:";
+
+  areaAdicionar.appendChild(tituloSelecao);
+
+  if (pecasSoltas.length === 0) {
+    const aviso = document.createElement("p");
+    aviso.textContent = "Não há peças soltas para adicionar.";
+    areaAdicionar.appendChild(aviso);
+  } else {
+    const lista = document.createElement("div");
+    lista.className = "lista-selecao-pecas";
+
+    const selecionadas = [];
+
+    pecasSoltas.forEach(item => {
+      const label = document.createElement("label");
+      label.className = "item-selecao-pasta";
+
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+
+      const imagem = document.createElement("img");
+      imagem.src = item.image;
+      imagem.className = "pasta-imagem";
+
+      const texto = document.createElement("span");
+      texto.textContent = item.linha + " - " + item.cor;
+
+      checkbox.addEventListener("change", () => {
+        if (checkbox.checked) {
+          selecionadas.push(item.id);
+        } else {
+          const indice = selecionadas.indexOf(item.id);
+          if (indice !== -1) selecionadas.splice(indice, 1);
+        }
+      });
+
+      label.append(checkbox, imagem, texto);
+      lista.appendChild(label);
+    });
+
+    const confirmar = document.createElement("button");
+    confirmar.textContent = "Adicionar selecionadas";
+
+    confirmar.onclick = async () => {
+      if (selecionadas.length === 0) {
+        alert("Selecione pelo menos uma peça.");
+        return;
+      }
+
+      try {
+        const atualizacoes = selecionadas.map(id =>
+          db.collection("users")
+            .doc(userId)
+            .collection("items")
+            .doc(id)
+            .update({ pastaId: pasta.id })
+        );
+
+        await Promise.all(atualizacoes);
+
+        await carregarItens();
+        abrirPasta(pasta);
+
+      } catch (error) {
+        console.error(error);
+        alert("Não foi possível adicionar as peças.");
+      }
+    };
+
+    areaAdicionar.append(lista, confirmar);
+  }
+
+  // Peças que já estão dentro da pasta
+  const galeria = document.createElement("div");
+  galeria.className = "gallery";
+
+  const pecasDaPasta = itens.filter(
+    item => item.pastaId === pasta.id
+  );
+
+  if (pecasDaPasta.length === 0) {
+    const vazio = document.createElement("p");
+    vazio.textContent = "Esta pasta ainda está vazia.";
+    galeria.appendChild(vazio);
+  }
+
+  pecasDaPasta.forEach(item => {
+    galeria.appendChild(criarCardPeca(item, true, pasta));
   });
 
-  card.appendChild(img);
-  card.appendChild(info);
-  gallery.appendChild(card);
+  gallery.append(
+  voltar,
+  titulo,
+  botaoAdicionar,
+  apagarPasta,
+  apagarTudo,
+  areaAdicionar,
+  galeria
+);
 }
 
-/* REMOVE ITEM */
-function removerItem(id) {
-  db.collection("users")
-    .doc(userId)
-    .collection("items")
-    .doc(id)
-    .delete();
+/* RETIRAR PEÇA DA PASTA */
+
+async function retirarDaPasta(item, pasta) {
+  if (!confirm("Deseja retirar esta peça da pasta?")) return;
+
+  try {
+    await db.collection("users")
+      .doc(userId)
+      .collection("items")
+      .doc(item.id)
+      .update({
+        pastaId: firebase.firestore.FieldValue.delete()
+      });
+
+    await carregarItens();
+    abrirPasta(pasta);
+
+  } catch (error) {
+    console.error(error);
+    alert("Não foi possível retirar a peça da pasta.");
+  }
 }
 
-/* LOGOUT */
+/* BAÚ DE LINHAS */
+/* APAGAR PASTA */
+
+async function excluirPasta(pasta, excluirPecas) {
+  const mensagem = excluirPecas
+    ? `Deseja apagar a pasta "${pasta.nome}" e todas as peças dentro dela?`
+    : `Deseja apagar somente a pasta "${pasta.nome}"? As peças ficarão soltas na página inicial.`;
+
+  if (!confirm(mensagem)) return;
+
+  try {
+    const itemsRef = db.collection("users")
+      .doc(userId)
+      .collection("items");
+
+    const snapshot = await itemsRef
+      .where("pastaId", "==", pasta.id)
+      .get();
+
+    const operacoes = snapshot.docs.map(doc => {
+      if (excluirPecas) {
+        return doc.ref.delete();
+      }
+
+      return doc.ref.update({
+        pastaId: firebase.firestore.FieldValue.delete()
+      });
+    });
+
+    await Promise.all(operacoes);
+
+    await db.collection("users")
+      .doc(userId)
+      .collection("pastas")
+      .doc(pasta.id)
+      .delete();
+
+    await carregarItens();
+    await carregarPastas();
+
+    mostrarPagina("inicio");
+
+    alert(
+      excluirPecas
+        ? "Pasta e peças apagadas!"
+        : "Pasta apagada! As peças continuam salvas."
+    );
+
+  } catch (error) {
+    console.error(error);
+    alert("Não foi possível apagar a pasta.");
+  }
+}
+
+formLinha.addEventListener("submit", async e => {
+  e.preventDefault();
+
+  if (!userId) return;
+
+  const nome = document.getElementById("nomeLinha").value.trim();
+  const cor = document.getElementById("corLinha").value.trim();
+  const quantidade = Number(
+    document.getElementById("quantidadeLinha").value
+  );
+
+  try {
+    await db.collection("users")
+      .doc(userId)
+      .collection("linhas")
+      .add({
+        nome,
+        cor,
+        quantidade,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+    formLinha.reset();
+    carregarLinhas();
+
+  } catch (error) {
+    console.error(error);
+    alert("Não foi possível salvar a linha.");
+  }
+});
+
+async function carregarLinhas() {
+  if (!userId) return;
+
+  listaLinhas.innerHTML = "";
+
+  try {
+    const snapshot = await db.collection("users")
+      .doc(userId)
+      .collection("linhas")
+      .get();
+
+    snapshot.forEach(doc => {
+      criarCardLinha(doc.id, doc.data());
+    });
+
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+function criarCardLinha(id, linha) {
+  const card = document.createElement("div");
+  card.className = "pasta-card";
+
+  const titulo = document.createElement("h3");
+  titulo.textContent = linha.nome;
+
+  const cor = document.createElement("p");
+  cor.textContent = "Cor: " + linha.cor;
+
+  const quantidade = document.createElement("p");
+  quantidade.textContent = "Quantidade: " + linha.quantidade;
+
+  const menos = document.createElement("button");
+  menos.textContent = "−";
+
+  const mais = document.createElement("button");
+  mais.textContent = "+";
+
+  async function atualizar(valor) {
+    const novaQuantidade = Math.max(0, linha.quantidade + valor);
+
+    try {
+      await db.collection("users")
+        .doc(userId)
+        .collection("linhas")
+        .doc(id)
+        .update({ quantidade: novaQuantidade });
+
+      carregarLinhas();
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  menos.onclick = () => atualizar(-1);
+  mais.onclick = () => atualizar(1);
+
+  card.append(titulo, cor, quantidade, menos, mais);
+  listaLinhas.appendChild(card);
+}
+
+/* SAIR */
+
 function logout() {
   auth.signOut().then(() => {
     window.location.href = "login.html";
   });
+}
+
+function mostrarFormularioPasta() {
+  const form = document.getElementById("formPasta");
+
+  form.style.display =
+    form.style.display === "none" ? "block" : "none";
 }
