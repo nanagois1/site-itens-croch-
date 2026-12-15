@@ -1,3 +1,4 @@
+
 const form = document.getElementById("form");
 const gallery = document.getElementById("gallery");
 const formLinha = document.getElementById("formLinha");
@@ -10,7 +11,7 @@ let pastas = [];
 
 /* AUTENTICAÇÃO */
 
-auth.onAuthStateChanged(user => {
+auth.onAuthStateChanged(async user => {
   if (!user) {
     window.location.href = "login.html";
     return;
@@ -18,20 +19,29 @@ auth.onAuthStateChanged(user => {
 
   userId = user.uid;
 
-  db.collection("users").doc(userId).get().then(doc => {
+  try {
+    const doc = await db.collection("users").doc(userId).get();
+
     if (doc.exists && doc.data().theme) {
       document.documentElement.style.setProperty(
-        "--primary", doc.data().theme
+        "--primary",
+        doc.data().theme
       );
     }
-  });
 
-  carregarItens();
-  carregarLinhas();
-  carregarPastas();
+    await Promise.all([
+      carregarItens(),
+      carregarLinhas(),
+      carregarPastas()
+    ]);
 
-  const pagina = localStorage.getItem("paginaAtual") || "inicio";
-  mostrarPagina(pagina);
+    const pagina = localStorage.getItem("paginaAtual") || "inicio";
+    mostrarPagina(pagina);
+
+  } catch (error) {
+    console.error("Erro ao carregar dados:", error);
+    alert("Não foi possível carregar seus dados. Confira sua conexão.");
+  }
 });
 
 /* NAVEGAÇÃO */
@@ -64,23 +74,18 @@ function mostrarPagina(pagina) {
 async function carregarItens() {
   if (!userId) return;
 
-  try {
-    const snapshot = await db.collection("users")
-      .doc(userId)
-      .collection("items")
-      .orderBy("createdAt")
-      .get();
+  const snapshot = await db.collection("users")
+    .doc(userId)
+    .collection("items")
+    .orderBy("createdAt")
+    .get();
 
-    itens = snapshot.docs.map(doc => ({
-      id: doc.id,
-      ...doc.data()
-    }));
+  itens = snapshot.docs.map(doc => ({
+    id: doc.id,
+    ...doc.data()
+  }));
 
-    mostrarItens();
-  } catch (error) {
-    console.error(error);
-    throw error;
-  }
+  mostrarItens();
 }
 
 function mostrarItens() {
@@ -93,6 +98,7 @@ form.addEventListener("submit", async e => {
   if (!userId) return;
 
   const file = document.getElementById("image").files[0];
+
   if (!file) return;
 
   const reader = new FileReader();
@@ -111,6 +117,7 @@ form.addEventListener("submit", async e => {
         });
 
       form.reset();
+
       await carregarItens();
       mostrarPagina("inicio");
 
@@ -134,12 +141,6 @@ async function removerItem(id) {
       .delete();
 
     await carregarItens();
-
-    const pastaAberta = pastas.find(p =>
-      gallery.querySelector(".titulo-pasta")?.textContent === p.nome
-    );
-
-    if (pastaAberta) abrirPasta(pastaAberta);
 
   } catch (error) {
     console.error(error);
@@ -168,6 +169,7 @@ formPasta.addEventListener("submit", async e => {
       });
 
     formPasta.reset();
+
     await carregarPastas();
     mostrarPagina("inicio");
 
@@ -180,23 +182,18 @@ formPasta.addEventListener("submit", async e => {
 async function carregarPastas() {
   if (!userId) return;
 
-  try {
-    const snapshot = await db.collection("users")
-      .doc(userId)
-      .collection("pastas")
-      .orderBy("createdAt")
-      .get();
+  const snapshot = await db.collection("users")
+    .doc(userId)
+    .collection("pastas")
+    .orderBy("createdAt")
+    .get();
 
-    pastas = snapshot.docs.map(doc => ({
-      id: doc.id,
-      ...doc.data()
-    }));
+  pastas = snapshot.docs.map(doc => ({
+    id: doc.id,
+    ...doc.data()
+  }));
 
-    mostrarPastas();
-
-  } catch (error) {
-    console.error(error);
-  }
+  mostrarPastas();
 }
 
 function mostrarPastas() {
@@ -208,7 +205,8 @@ function mostrarPastas() {
 function mostrarConteudoInicio() {
   gallery.innerHTML = "";
 
-  // Primeiro aparecem as pastas
+  // Mostrar pastas primeiro
+
   pastas.forEach(pasta => {
     const card = document.createElement("div");
     card.className = "card pasta-card";
@@ -223,22 +221,23 @@ function mostrarConteudoInicio() {
     titulo.textContent = pasta.nome;
 
     const pecasDaPasta = itens.filter(
-  item => item.pastaId === pasta.id
-);
+      item => item.pastaId === pasta.id
+    );
 
-const previa = document.createElement("div");
-previa.className = "previa-pasta";
+    const previa = document.createElement("div");
+    previa.className = "previa-pasta";
 
-pecasDaPasta.slice(0, 4).forEach(item => {
-  const imagem = document.createElement("img");
-  imagem.src = item.image;
-  imagem.alt = "";
-  previa.appendChild(imagem);
-});
+    pecasDaPasta.slice(0, 4).forEach(item => {
+      const imagem = document.createElement("img");
+      imagem.src = item.image;
+      imagem.alt = "";
 
-if (pecasDaPasta.length === 0) {
-  previa.textContent = "Pasta vazia";
-}
+      previa.appendChild(imagem);
+    });
+
+    if (pecasDaPasta.length === 0) {
+      previa.textContent = "Pasta vazia";
+    }
 
     const abrir = document.createElement("button");
     abrir.textContent = "Abrir pasta";
@@ -250,7 +249,8 @@ if (pecasDaPasta.length === 0) {
     gallery.appendChild(card);
   });
 
-  // Depois aparecem somente as peças que estão soltas
+  // Mostrar somente peças soltas
+
   const pecasSoltas = itens.filter(item => !item.pastaId);
 
   pecasSoltas.forEach(item => {
@@ -284,6 +284,7 @@ function criarCardPeca(item, dentroDaPasta, pasta = null) {
     link.target = "_blank";
     link.rel = "noopener";
     link.textContent = "Abrir link";
+
     info.appendChild(link);
   }
 
@@ -291,6 +292,7 @@ function criarCardPeca(item, dentroDaPasta, pasta = null) {
     const retirar = document.createElement("button");
     retirar.textContent = "Retirar da pasta";
     retirar.onclick = () => retirarDaPasta(item, pasta);
+
     info.appendChild(retirar);
   }
 
@@ -299,6 +301,7 @@ function criarCardPeca(item, dentroDaPasta, pasta = null) {
   remover.onclick = () => removerItem(item.id);
 
   info.appendChild(remover);
+
   card.append(img, info);
 
   return card;
@@ -317,17 +320,24 @@ function abrirPasta(pasta) {
   titulo.className = "titulo-pasta";
   titulo.textContent = pasta.nome;
 
-  // Botão de adicionar peças
+  // Botão adicionar peças
+
   const botaoAdicionar = document.createElement("button");
   botaoAdicionar.textContent = "+ Adicionar peças";
 
-  const apagarPasta = document.createElement("button");
-apagarPasta.textContent = "Apagar somente a pasta";
-apagarPasta.onclick = () => excluirPasta(pasta, false);
+  // Botão apagar somente a pasta
 
-const apagarTudo = document.createElement("button");
-apagarTudo.textContent = "Apagar pasta e todas as peças";
-apagarTudo.onclick = () => excluirPasta(pasta, true);
+  const apagarPasta = document.createElement("button");
+  apagarPasta.textContent = "Apagar somente a pasta";
+  apagarPasta.onclick = () => excluirPasta(pasta, false);
+
+  // Botão apagar pasta e peças
+
+  const apagarTudo = document.createElement("button");
+  apagarTudo.textContent = "Apagar pasta e todas as peças";
+  apagarTudo.onclick = () => excluirPasta(pasta, true);
+
+  // Área de seleção
 
   const areaAdicionar = document.createElement("div");
   areaAdicionar.className = "area-adicionar-pasta";
@@ -337,12 +347,14 @@ apagarTudo.onclick = () => excluirPasta(pasta, true);
     const estaAberto = areaAdicionar.style.display !== "none";
 
     areaAdicionar.style.display = estaAberto ? "none" : "block";
+
     botaoAdicionar.textContent = estaAberto
       ? "+ Adicionar peças"
       : "− Fechar seleção";
   };
 
-  // Lista das peças que ainda estão fora de pastas
+  // Peças que estão fora de pastas
+
   const pecasSoltas = itens.filter(item => !item.pastaId);
 
   const tituloSelecao = document.createElement("h3");
@@ -353,12 +365,16 @@ apagarTudo.onclick = () => excluirPasta(pasta, true);
   if (pecasSoltas.length === 0) {
     const aviso = document.createElement("p");
     aviso.textContent = "Não há peças soltas para adicionar.";
+
     areaAdicionar.appendChild(aviso);
+
   } else {
     const lista = document.createElement("div");
     lista.className = "lista-selecao-pecas";
 
     const selecionadas = [];
+
+    // Seleção clicando diretamente nas imagens
 
     pecasSoltas.forEach(item => {
       const label = document.createElement("label");
@@ -370,22 +386,29 @@ apagarTudo.onclick = () => excluirPasta(pasta, true);
       const imagem = document.createElement("img");
       imagem.src = item.image;
       imagem.className = "pasta-imagem";
-
-      const texto = document.createElement("span");
-      texto.textContent = item.linha + " - " + item.cor;
+      imagem.alt = "Selecionar peça";
 
       checkbox.addEventListener("change", () => {
         if (checkbox.checked) {
           selecionadas.push(item.id);
+          label.classList.add("selecionado");
+
         } else {
           const indice = selecionadas.indexOf(item.id);
-          if (indice !== -1) selecionadas.splice(indice, 1);
+
+          if (indice !== -1) {
+            selecionadas.splice(indice, 1);
+          }
+
+          label.classList.remove("selecionado");
         }
       });
 
-      label.append(checkbox, imagem, texto);
+      label.append(checkbox, imagem);
       lista.appendChild(label);
     });
+
+    // Confirmar seleção
 
     const confirmar = document.createElement("button");
     confirmar.textContent = "Adicionar selecionadas";
@@ -420,6 +443,7 @@ apagarTudo.onclick = () => excluirPasta(pasta, true);
   }
 
   // Peças que já estão dentro da pasta
+
   const galeria = document.createElement("div");
   galeria.className = "gallery";
 
@@ -430,6 +454,7 @@ apagarTudo.onclick = () => excluirPasta(pasta, true);
   if (pecasDaPasta.length === 0) {
     const vazio = document.createElement("p");
     vazio.textContent = "Esta pasta ainda está vazia.";
+
     galeria.appendChild(vazio);
   }
 
@@ -438,14 +463,14 @@ apagarTudo.onclick = () => excluirPasta(pasta, true);
   });
 
   gallery.append(
-  voltar,
-  titulo,
-  botaoAdicionar,
-  apagarPasta,
-  apagarTudo,
-  areaAdicionar,
-  galeria
-);
+    voltar,
+    titulo,
+    botaoAdicionar,
+    apagarPasta,
+    apagarTudo,
+    areaAdicionar,
+    galeria
+  );
 }
 
 /* RETIRAR PEÇA DA PASTA */
@@ -471,7 +496,6 @@ async function retirarDaPasta(item, pasta) {
   }
 }
 
-/* BAÚ DE LINHAS */
 /* APAGAR PASTA */
 
 async function excluirPasta(pasta, excluirPecas) {
@@ -521,9 +545,11 @@ async function excluirPasta(pasta, excluirPecas) {
 
   } catch (error) {
     console.error(error);
-    alert("Não foi possível apagar a pasta.");
+    alert("Não foi possível apagar a pasta. Confira sua conexão.");
   }
 }
+
+/* BAÚ DE LINHAS */
 
 formLinha.addEventListener("submit", async e => {
   e.preventDefault();
@@ -532,6 +558,7 @@ formLinha.addEventListener("submit", async e => {
 
   const nome = document.getElementById("nomeLinha").value.trim();
   const cor = document.getElementById("corLinha").value.trim();
+
   const quantidade = Number(
     document.getElementById("quantidadeLinha").value
   );
@@ -548,7 +575,7 @@ formLinha.addEventListener("submit", async e => {
       });
 
     formLinha.reset();
-    carregarLinhas();
+    await carregarLinhas();
 
   } catch (error) {
     console.error(error);
@@ -605,7 +632,8 @@ function criarCardLinha(id, linha) {
         .doc(id)
         .update({ quantidade: novaQuantidade });
 
-      carregarLinhas();
+      await carregarLinhas();
+
     } catch (error) {
       console.error(error);
     }
@@ -615,6 +643,7 @@ function criarCardLinha(id, linha) {
   mais.onclick = () => atualizar(1);
 
   card.append(titulo, cor, quantidade, menos, mais);
+
   listaLinhas.appendChild(card);
 }
 
@@ -625,6 +654,8 @@ function logout() {
     window.location.href = "login.html";
   });
 }
+
+/* MOSTRAR FORMULÁRIO DE PASTA */
 
 function mostrarFormularioPasta() {
   const form = document.getElementById("formPasta");
