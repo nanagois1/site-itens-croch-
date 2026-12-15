@@ -1,3 +1,4 @@
+
 :root {
   --bg: #eef1f7;
   --box: #f5f7ff;
@@ -12,92 +13,100 @@
   font-family: Arial, Helvetica, sans-serif;
 }
 
-/* ======================
-   BASE
-====================== */
 body {
-  background-color: var(--bg);
+  background: var(--bg);
   margin: 0;
-  padding: 30px;
+  padding: 25px;
   color: var(--text);
   text-align: center;
 }
 
-/* ======================
-   LOGIN
-====================== */
-.auth-body {
-  background-color: var(--bg);
-  min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.auth-box {
-  background-color: var(--box);
-  border: 2px solid var(--border);
-  border-radius: 16px;
-  padding: 30px 25px;
-  width: 320px;
-  text-align: center;
-}
-
-.auth-box h1,
-.auth-box h2 {
-  color: var(--primary);
-  margin-bottom: 25px;
-}
-
-.auth-box label {
-  display: block;
-  text-align: left;
-  margin-bottom: 15px;
-  font-weight: bold;
-}
-
-.auth-box input {
-  width: 100%;
-  padding: 10px;
-  margin-top: 6px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-}
-
-.auth-box button {
-  width: 100%;
-  background-color: var(--primary);
-  border: none;
-  padding: 12px;
-  border-radius: 10px;
-  color: white;
-  font-size: 1rem;
-  cursor: pointer;
-  margin-top: 10px;
-}
-
-.auth-box button:last-child {
-  background-color: var(--secondary);
-}
-
-/* ======================
-   TÍTULO
-====================== */
-h1 {
-  color: var(--primary);
+header {
+  position: relative;
   margin-bottom: 30px;
 }
 
-/* ======================
-   FORM
-====================== */
+h1, h2 {
+  color: var(--primary);
+}
+
+h1 {
+  margin-bottom: 15px;
+}
+
+h2 {
+  margin: 30px 0 20px;
+}
+
+.made-by {
+  position: fixed;
+  top: 8px;
+  right: 10px;
+  font-size: .7rem;
+  opacity: .45;
+  color: var(--primary);
+  z-index: 9999;
+  pointer-events: none;
+}
+
+/* MENU */
+
+.menu-container {
+  position: relative;
+  display: inline-block;
+}
+
+#menuButton {
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.menu {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 180px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px #0002;
+  z-index: 100;
+  padding: 8px;
+}
+
+.menu.aberto {
+  display: flex;
+  flex-direction: column;
+}
+
+.menu button {
+  background: transparent;
+  color: var(--text);
+  border: none;
+  padding: 12px;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.menu button:hover {
+  background: #eaf2ff;
+}
+
+/* FORMULÁRIOS */
+
 .form-box {
-  background-color: var(--box);
+  background: var(--box);
   border: 2px solid var(--border);
   border-radius: 12px;
   padding: 20px;
   max-width: 400px;
-  margin: 0 auto 40px;
+  margin: 0 auto 35px;
 }
 
 .form-box label {
@@ -109,103 +118,228 @@ h1 {
 
 .form-box input {
   width: 100%;
-  padding: 8px;
+  padding: 10px;
   margin-top: 5px;
   border-radius: 6px;
   border: 1px solid var(--border);
 }
 
-.form-box button {
-  width: 100%;
-  background-color: var(--primary);
-  border: none;
-  padding: 10px;
-  border-radius: 8px;
-  color: white;
-  font-size: 1rem;
+button {
   cursor: pointer;
 }
 
-/* ======================
-   GALERIA
-====================== */
-.gallery {
-  column-count: 3;
-  column-gap: 20px;
-  max-width: 1000px;
-  margin: 0 auto;
+.form-box button,
+.action-button {
+  width: 100%;
+  background: var(--primary);
+  color: white;
+  border: none;
+  padding: 11px;
+  border-radius: 8px;
+  font-size: 1rem;
 }
 
-/* ======================
-   CARD
-====================== */
+/* GALERIA */
+
+.gallery {
+  column-count: 3;
+  column-gap: 18px;
+  max-width: 1000px;
+  margin: 0 auto 35px;
+}
+
 .card {
   width: 100%;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
   break-inside: avoid;
   position: relative;
 }
 
-/* IMAGEM */
 .card img {
   width: 100%;
   height: auto;
   display: block;
   border-radius: 12px;
-  border: 3px solid #a7b7e7;
+  border: 3px solid var(--border);
 }
 
-/* OVERLAY */
 .info {
   position: absolute;
   inset: 0;
-  background-color: color-mix(in srgb, var(--primary) 75%, transparent);
+  background: color-mix(in srgb, var(--primary) 85%, transparent);
   border-radius: 12px;
-  padding: 15px;
-
+  padding: 12px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-
-  color: #ffffff;
+  color: white;
   opacity: 0;
-  transition: opacity 0.3s ease;
-  text-align: center;
+  transition: opacity .3s;
+  overflow: auto;
 }
 
-/* HOVER */
 .card:hover .info {
   opacity: 1;
 }
 
 .info a {
-  color: #e8ecff;
-  text-decoration: none;
+  color: white;
   font-weight: bold;
 }
 
-.info button {
-  margin-top: 10px;
-  background-color: #2f49a3;
-  border: none;
+.info button,
+.card button {
+  background: #2f49a3;
   color: white;
-  padding: 6px 10px;
+  border: none;
   border-radius: 6px;
-  cursor: pointer;
+  padding: 7px 12px;
+  margin: 4px;
 }
 
-.made-by {
-  position: fixed;
-  top: 8px;
-  right: 10px;
-  font-size: 0.7rem;
-  opacity: 0.45;
+.card h3 {
   color: var(--primary);
-  pointer-events: none;
-  z-index: 9999;
 }
- 
+
+/* PASTAS NA GALERIA */
+
+.pasta-card {
+  min-height: 180px;
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  border: 3px solid var(--border);
+  border-radius: 12px;
+  background: var(--box);
+  break-inside: avoid;
+}
+
+.pasta-fundo {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--box), var(--border));
+}
+
+/* Camada azul sobre as fotos */
+
+.pasta-card .info {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 1;
+  padding: 12px;
+  overflow: hidden;
+  background: transparent;
+  border-radius: 9px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Transparência azul */
+
+.pasta-card .info::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--primary) 65%, transparent);
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Fotos como plano de fundo */
+
+.previa-pasta {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 0;
+  margin: 0;
+  overflow: hidden;
+}
+
+.previa-pasta img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  border: none;
+  border-radius: 0;
+  opacity: 1;
+}
+
+/* Nome da pasta */
+
+.pasta-card .info h3 {
+  position: relative;
+  z-index: 2;
+  color: white;
+  font-size: 1.4rem;
+  margin: 5px;
+}
+
+/* Botão abrir pasta */
+
+.pasta-card .info button {
+  position: relative;
+  z-index: 2;
+  background: #2f49a3;
+  color: white;
+  border: none;
+  padding: 7px 12px;
+  border-radius: 6px;
+  margin: 4px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s ease;
+}
+
+.pasta-card:hover .info button {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Pastas vazias */
+
+.pasta-card .info .previa-pasta:not(:has(img)) {
+  color: white;
+}
+
+/* EDIÇÃO DE PASTAS */
+
+.editor-pecas {
+  background: #fff;
+  border: 1px solid var(--border);
+  padding: 12px;
+  border-radius: 10px;
+  margin-top: 12px;
+  text-align: left;
+}
+
+.editor-pecas label {
+  display: block;
+  margin: 10px 0;
+}
+
+.editor-pecas input {
+  margin-right: 8px;
+}
+
+.pasta-imagem {
+  width: 65px;
+  height: 65px;
+  object-fit: cover;
+  border-radius: 8px;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+
+/* RESPONSIVIDADE */
 
 @media (max-width: 900px) {
   .gallery {
@@ -214,7 +348,20 @@ h1 {
 }
 
 @media (max-width: 500px) {
+  body {
+    padding: 15px;
+  }
+
   .gallery {
     column-count: 1;
+  }
+}
+
+/* Em telas touch, o botão fica visível */
+
+@media (hover: none) {
+  .pasta-card .info button {
+    opacity: 1;
+    pointer-events: auto;
   }
 }
