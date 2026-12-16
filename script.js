@@ -625,7 +625,9 @@ async function carregarLinhas() {
 
 function criarCardLinha(id, linha) {
   const card = document.createElement("div");
-  card.className = "pasta-card";
+card.className = "pasta-card";
+
+card.style.border = `3px solid ${linha.cor || "#a7b7e7"}`;
 
   const titulo = document.createElement("h3");
   titulo.textContent = linha.nome;
