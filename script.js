@@ -116,10 +116,11 @@ form.addEventListener("submit", async e => {
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
 
-      form.reset();
+form.reset();
 
-      await carregarItens();
-      mostrarPagina("inicio");
+await carregarItens();
+
+// Continua na tela em que você estava
 
     } catch (error) {
       console.error(error);
