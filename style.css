@@ -549,3 +549,23 @@ button {
   align-items: flex-end;
 }
 }
+
+/* MENU FIXO NO CANTO SUPERIOR ESQUERDO */
+
+.menu-container {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  z-index: 10000;
+  display: block;
+}
+
+#menuButton {
+  position: relative;
+  margin: 0;
+}
+
+.menu {
+  top: 100%;
+  left: 0;
+}
