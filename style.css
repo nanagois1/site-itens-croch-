@@ -578,3 +578,37 @@ button {
   cursor: pointer;
   background: white;
 }
+
+/* LIXEIRA DO BAÚ DE LINHAS */
+
+.botao-lixeira-linhas {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 10000;
+  width: 58px;
+  height: 58px;
+  border: none;
+  border-radius: 50%;
+  background: var(--primary);
+  color: white;
+  font-size: 25px;
+  box-shadow: 0 4px 12px #0003;
+  cursor: pointer;
+  display: none;
+  place-items: center;
+}
+
+.botao-lixeira-linhas:hover {
+  background: var(--secondary);
+  transform: scale(1.05);
+}
+
+/* DESTAQUE DAS LINHAS SELECIONADAS */
+
+.linha-selecionada {
+  outline: 4px solid var(--primary);
+  outline-offset: 3px;
+  transform: scale(.97);
+  cursor: pointer;
+}
