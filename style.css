@@ -448,11 +448,12 @@ button {
 .menu-acoes-pasta {
   position: fixed;
   bottom: 22px;
-  left: 22px;
+  right: 22px;
+  left: auto;
   z-index: 9999;
   display: flex;
   flex-direction: column-reverse;
-  align-items: flex-start;
+  align-items: flex-end;
   gap: 12px;
 }
 
