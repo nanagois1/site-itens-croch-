@@ -5,6 +5,8 @@ const formLinha = document.getElementById("formLinha");
 const listaLinhas = document.getElementById("listaLinhas");
 const formPasta = document.getElementById("formPasta");
 
+let modoExcluirLinhas = false;
+let linhasSelecionadas = new Set();
 let userId = null;
 let itens = [];
 let pastas = [];
@@ -71,65 +73,173 @@ function mostrarPagina(pagina) {
 
 /* PEÇAS */
 
-async function carregarItens() {
+
+async function carregarLinhas() {
   if (!userId) return;
 
-  const snapshot = await db.collection("users")
-    .doc(userId)
-    .collection("items")
-    .orderBy("createdAt")
-    .get();
+  listaLinhas.innerHTML = "";
 
-  itens = snapshot.docs.map(doc => ({
-    id: doc.id,
-    ...doc.data()
-  }));
+  configurarLixeiraLinhas();
 
-  mostrarItens();
+  try {
+    const snapshot = await db.collection("users")
+      .doc(userId)
+      .collection("linhas")
+      .get();
+
+    snapshot.forEach(doc => {
+      criarCardLinha(doc.id, doc.data());
+    });
+
+  } catch (error) {
+    console.error(error);
+  }
 }
 
-function mostrarItens() {
-  mostrarConteudoInicio();
-}
+function criarCardLinha(id, linha) {
+  const card = document.createElement("div");
+  card.className = "pasta-card";
 
-form.addEventListener("submit", async e => {
-  e.preventDefault();
+  // Usa a cor hexadecimal salva no Firebase
+  const cor = /^#[0-9A-Fa-f]{6}$/.test(linha.cor)
+    ? linha.cor
+    : "#a7b7e7";
 
-  if (!userId) return;
+  card.style.setProperty("border", `3px solid ${cor}`, "important");
 
-  const file = document.getElementById("image").files[0];
+  const titulo = document.createElement("h3");
+  titulo.textContent = linha.nome;
 
-  if (!file) return;
+  const corTexto = document.createElement("p");
+  corTexto.textContent = "Cor: " + linha.cor;
 
-  const reader = new FileReader();
+  const quantidade = document.createElement("p");
+  quantidade.textContent = "Quantidade: " + linha.quantidade;
 
-  reader.onload = async () => {
+  const menos = document.createElement("button");
+  menos.textContent = "−";
+
+  const mais = document.createElement("button");
+  mais.textContent = "+";
+
+  async function atualizar(valor) {
+    const novaQuantidade = Math.max(0, linha.quantidade + valor);
+
     try {
       await db.collection("users")
         .doc(userId)
-        .collection("items")
-        .add({
-          image: reader.result,
-          linha: document.getElementById("linha").value.trim(),
-          cor: document.getElementById("cor").value.trim(),
-          link: document.getElementById("link").value.trim(),
-          createdAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
+        .collection("linhas")
+        .doc(id)
+        .update({ quantidade: novaQuantidade });
 
-form.reset();
-
-await carregarItens();
-
-// Continua na tela em que você estava
+      await carregarLinhas();
 
     } catch (error) {
       console.error(error);
-      alert("Erro ao adicionar peça.");
+    }
+  }
+
+  menos.onclick = e => {
+    e.stopPropagation();
+    atualizar(-1);
+  };
+
+  mais.onclick = e => {
+    e.stopPropagation();
+    atualizar(1);
+  };
+
+  // Selecionar linha para apagar
+  card.onclick = () => {
+    if (!modoExcluirLinhas) return;
+
+    if (linhasSelecionadas.has(id)) {
+      linhasSelecionadas.delete(id);
+      card.classList.remove("linha-selecionada");
+    } else {
+      linhasSelecionadas.add(id);
+      card.classList.add("linha-selecionada");
+    }
+
+    atualizarBotaoLixeira();
+  };
+
+  card.append(titulo, corTexto, quantidade, menos, mais);
+  listaLinhas.appendChild(card);
+}
+
+/* LIXEIRA DO BAÚ DE LINHAS */
+
+function configurarLixeiraLinhas() {
+  let botao = document.getElementById("botaoLixeiraLinhas");
+
+  if (botao) return;
+
+  botao = document.createElement("button");
+  botao.id = "botaoLixeiraLinhas";
+  botao.className = "botao-lixeira-linhas";
+  botao.textContent = "🗑️";
+  botao.title = "Selecionar linhas para apagar";
+
+  botao.onclick = async () => {
+    if (!modoExcluirLinhas) {
+      modoExcluirLinhas = true;
+      linhasSelecionadas.clear();
+      atualizarBotaoLixeira();
+      return;
+    }
+
+    if (linhasSelecionadas.size === 0) {
+      modoExcluirLinhas = false;
+      atualizarBotaoLixeira();
+      return;
+    }
+
+    if (!confirm(`Deseja apagar ${linhasSelecionadas.size} linha(s) selecionada(s)?`)) {
+      return;
+    }
+
+    try {
+      const exclusoes = [...linhasSelecionadas].map(id =>
+        db.collection("users")
+          .doc(userId)
+          .collection("linhas")
+          .doc(id)
+          .delete()
+      );
+
+      await Promise.all(exclusoes);
+
+      modoExcluirLinhas = false;
+      linhasSelecionadas.clear();
+
+      await carregarLinhas();
+
+    } catch (error) {
+      console.error(error);
+      alert("Não foi possível apagar as linhas.");
     }
   };
 
-  reader.readAsDataURL(file);
-});
+  document.body.appendChild(botao);
+  atualizarBotaoLixeira();
+}
+
+function atualizarBotaoLixeira() {
+  const botao = document.getElementById("botaoLixeiraLinhas");
+  if (!botao) return;
+
+  if (!modoExcluirLinhas) {
+    botao.textContent = "🗑️";
+    botao.title = "Selecionar linhas para apagar";
+  } else if (linhasSelecionadas.size === 0) {
+    botao.textContent = "Cancelar";
+    botao.title = "Cancelar seleção";
+  } else {
+    botao.textContent = `Excluir (${linhasSelecionadas.size})`;
+    botao.title = "Apagar linhas selecionadas";
+  }
+}
 
 async function removerItem(id) {
   if (!confirm("Deseja remover esta peça?")) return;
