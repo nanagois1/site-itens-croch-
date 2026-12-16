@@ -70,6 +70,11 @@ function mostrarPagina(pagina) {
     mostrarConteudoInicio();
   }
 }
+const lixeira = document.getElementById("botaoLixeiraLinhas");
+
+if (lixeira) {
+  lixeira.style.display = pagina === "linhas" ? "grid" : "none";
+}
 
 /* PEÇAS */
 
