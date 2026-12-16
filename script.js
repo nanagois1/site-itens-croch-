@@ -133,22 +133,36 @@ function criarCardLinha(id, linha) {
   const mais = document.createElement("button");
   mais.textContent = "+";
 
-  async function atualizar(valor) {
-    const novaQuantidade = Math.max(0, linha.quantidade + valor);
+  
+async function atualizar(valor) {
+  const novaQuantidade = Math.max(0, linha.quantidade + valor);
 
-    try {
-      await db.collection("users")
-        .doc(userId)
-        .collection("linhas")
-        .doc(id)
-        .update({ quantidade: novaQuantidade });
+  try {
+    const referencia = db.collection("users")
+      .doc(userId)
+      .collection("linhas")
+      .doc(id);
 
-      await carregarLinhas();
+    if (novaQuantidade === 0) {
+      if (!confirm(`Deseja remover a linha "${linha.nome}"?`)) {
+        return;
+      }
 
-    } catch (error) {
-      console.error(error);
+      await referencia.delete();
+    } else {
+      await referencia.update({
+        quantidade: novaQuantidade
+      });
     }
+
+    await carregarLinhas();
+
+  } catch (error) {
+    console.error(error);
+    alert("Não foi possível atualizar a linha.");
   }
+}
+
 
   menos.onclick = e => {
     e.stopPropagation();
