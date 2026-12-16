@@ -266,6 +266,7 @@ function criarCardPeca(item, dentroDaPasta, pasta = null) {
 
   const img = document.createElement("img");
   img.src = item.image;
+  img.alt = "Peça de crochê";
 
   const info = document.createElement("div");
   info.className = "info";
@@ -320,24 +321,45 @@ function abrirPasta(pasta) {
   titulo.className = "titulo-pasta";
   titulo.textContent = pasta.nome;
 
-  // Botão adicionar peças
+  // BOTÃO ADICIONAR PEÇAS
 
   const botaoAdicionar = document.createElement("button");
   botaoAdicionar.textContent = "+ Adicionar peças";
 
-  // Botão apagar somente a pasta
+  // BOTÃO APAGAR SOMENTE A PASTA
 
   const apagarPasta = document.createElement("button");
   apagarPasta.textContent = "Apagar somente a pasta";
   apagarPasta.onclick = () => excluirPasta(pasta, false);
 
-  // Botão apagar pasta e peças
+  // BOTÃO APAGAR PASTA E PEÇAS
 
   const apagarTudo = document.createElement("button");
   apagarTudo.textContent = "Apagar pasta e todas as peças";
   apagarTudo.onclick = () => excluirPasta(pasta, true);
 
-  // Área de seleção
+  // MENU FLUTUANTE
+
+  const menuAcoes = document.createElement("div");
+  menuAcoes.className = "menu-acoes-pasta";
+
+  const bolinha = document.createElement("button");
+  bolinha.className = "botao-bolinha-pasta";
+  bolinha.textContent = "⋮";
+  bolinha.title = "Ações da pasta";
+  bolinha.setAttribute("aria-label", "Abrir ações da pasta");
+
+  const opcoes = document.createElement("div");
+  opcoes.className = "opcoes-pasta";
+
+  bolinha.onclick = () => {
+    opcoes.classList.toggle("aberto");
+  };
+
+  opcoes.append(botaoAdicionar, apagarPasta, apagarTudo);
+  menuAcoes.append(bolinha, opcoes);
+
+  // ÁREA DE ADICIONAR PEÇAS
 
   const areaAdicionar = document.createElement("div");
   areaAdicionar.className = "area-adicionar-pasta";
@@ -351,9 +373,11 @@ function abrirPasta(pasta) {
     botaoAdicionar.textContent = estaAberto
       ? "+ Adicionar peças"
       : "− Fechar seleção";
+
+    opcoes.classList.remove("aberto");
   };
 
-  // Peças que estão fora de pastas
+  // PEÇAS QUE ESTÃO FORA DE PASTAS
 
   const pecasSoltas = itens.filter(item => !item.pastaId);
 
@@ -374,8 +398,6 @@ function abrirPasta(pasta) {
 
     const selecionadas = [];
 
-    // Seleção clicando diretamente nas imagens
-
     pecasSoltas.forEach(item => {
       const label = document.createElement("label");
       label.className = "item-selecao-pasta";
@@ -385,7 +407,6 @@ function abrirPasta(pasta) {
 
       const imagem = document.createElement("img");
       imagem.src = item.image;
-      imagem.className = "pasta-imagem";
       imagem.alt = "Selecionar peça";
 
       checkbox.addEventListener("change", () => {
@@ -408,7 +429,7 @@ function abrirPasta(pasta) {
       lista.appendChild(label);
     });
 
-    // Confirmar seleção
+    // CONFIRMAR SELEÇÃO
 
     const confirmar = document.createElement("button");
     confirmar.textContent = "Adicionar selecionadas";
@@ -442,10 +463,10 @@ function abrirPasta(pasta) {
     areaAdicionar.append(lista, confirmar);
   }
 
-  // Peças que já estão dentro da pasta
+  // PEÇAS QUE JÁ ESTÃO DENTRO DA PASTA
 
   const galeria = document.createElement("div");
-  galeria.className = "gallery";
+  galeria.className = "galeria-pasta";
 
   const pecasDaPasta = itens.filter(
     item => item.pastaId === pasta.id
@@ -465,11 +486,9 @@ function abrirPasta(pasta) {
   gallery.append(
     voltar,
     titulo,
-    botaoAdicionar,
-    apagarPasta,
-    apagarTudo,
     areaAdicionar,
-    galeria
+    galeria,
+    menuAcoes
   );
 }
 
