@@ -524,9 +524,11 @@ button {
   }
 
   .menu-acoes-pasta {
-    bottom: 18px;
-    left: 15px;
-  }
+  bottom: 18px;
+  right: 15px;
+  left: auto;
+  align-items: flex-end;
+}
 }
 
 /* CORRIGIR TAMANHO DAS PEÇAS DENTRO DAS PASTAS */
