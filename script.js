@@ -35,6 +35,7 @@ auth.onAuthStateChanged(async user => {
       carregarItens(),
       carregarLinhas(),
       carregarPastas()
+      configurarLixeiraLinhas();
     ]);
 
     const pagina = localStorage.getItem("paginaAtual") || "inicio";
@@ -69,6 +70,11 @@ function mostrarPagina(pagina) {
   if (pagina === "inicio") {
     mostrarConteudoInicio();
   }
+  const lixeira = document.getElementById("botaoLixeiraLinhas");
+
+if (lixeira) {
+  lixeira.style.display = pagina === "linhas" ? "grid" : "none";
+}
 }
 const lixeira = document.getElementById("botaoLixeiraLinhas");
 
