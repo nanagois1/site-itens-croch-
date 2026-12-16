@@ -420,27 +420,46 @@ button {
 
 /* GALERIA DE PEÇAS DENTRO DA PASTA */
 
+
+/* GALERIA DENTRO DAS PASTAS - IGUAL À PÁGINA INICIAL */
+
 .galeria-pasta {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 18px;
+  column-count: 3;
+  column-gap: 18px;
+  max-width: 1000px;
   width: 100%;
-  max-width: 1100px;
-  margin: 25px auto;
+  margin: 25px auto 35px;
   text-align: left;
 }
 
 .galeria-pasta .card {
   width: 100%;
-  margin: 0;
-  break-inside: auto;
+  margin-bottom: 18px;
+  break-inside: avoid;
+  position: relative;
+  display: inline-block;
 }
 
 .galeria-pasta .card img {
   width: 100%;
   height: auto;
-  object-fit: contain;
   display: block;
+  object-fit: initial;
+  border-radius: 12px;
+}
+
+/* TABLET */
+@media (max-width: 900px) {
+  .galeria-pasta {
+    column-count: 2;
+  }
+}
+
+/* CELULAR */
+@media (max-width: 500px) {
+  .galeria-pasta {
+    column-count: 1;
+  }
 }
 
 /* MENU FLUTUANTE */
@@ -530,32 +549,3 @@ button {
   align-items: flex-end;
 }
 }
-
-/* CORRIGIR TAMANHO DAS PEÇAS DENTRO DAS PASTAS */
-
-.galeria-pasta {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  align-items: start;
-  grid-auto-rows: max-content;
-  gap: 18px;
-}
-
-.galeria-pasta .card {
-  height: fit-content;
-  align-self: start;
-  margin: 0;
-}
-
-.galeria-pasta .card img {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: none;
-  object-fit: initial;
-}
-
-.galeria-pasta .card .info {
-  height: 100%;
-}
-
