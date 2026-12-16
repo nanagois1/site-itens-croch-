@@ -527,3 +527,32 @@ button {
     left: 15px;
   }
 }
+
+/* CORRIGIR TAMANHO DAS PEÇAS DENTRO DAS PASTAS */
+
+.galeria-pasta {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  align-items: start;
+  grid-auto-rows: max-content;
+  gap: 18px;
+}
+
+.galeria-pasta .card {
+  height: fit-content;
+  align-self: start;
+  margin: 0;
+}
+
+.galeria-pasta .card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  object-fit: initial;
+}
+
+.galeria-pasta .card .info {
+  height: 100%;
+}
+
