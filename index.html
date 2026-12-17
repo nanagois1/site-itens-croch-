@@ -44,8 +44,21 @@
       </label>
 
       <label>Linha:
-        <input type="text" id="linha" required>
-      </label>
+  <select id="linha" required>
+    <option value="">Selecione a espessura</option>
+    <option value="Fina">Fina</option>
+    <option value="Média">Média</option>
+    <option value="Grossa">Grossa</option>
+    <option value="Outra">Outra</option>
+  </select>
+</label>
+
+<input
+  type="text"
+  id="outraLinha"
+  placeholder="Digite o tipo de linha"
+  style="display:none;"
+>
 
       <label>Cor:
         <input type="text" id="cor" required>
