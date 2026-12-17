@@ -625,7 +625,7 @@ button {
   color: white;
   font-size: 22px;
   cursor: pointer;
-  display: none;
+  display: grid;
   place-items: center;
   box-shadow: 0 4px 12px #0003;
 }
