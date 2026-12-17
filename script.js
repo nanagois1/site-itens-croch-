@@ -4,6 +4,19 @@ const gallery = document.getElementById("gallery");
 const formLinha = document.getElementById("formLinha");
 const listaLinhas = document.getElementById("listaLinhas");
 const formPasta = document.getElementById("formPasta");
+const campoLinha = document.getElementById("linha");
+const campoOutraLinha = document.getElementById("outraLinha");
+
+campoLinha.addEventListener("change", () => {
+  const outra = campoLinha.value === "Outra";
+
+  campoOutraLinha.style.display = outra ? "block" : "none";
+  campoOutraLinha.required = outra;
+
+  if (!outra) {
+    campoOutraLinha.value = "";
+  }
+});
 
 let modoExcluirLinhas = false;
 let linhasSelecionadas = new Set();
@@ -449,6 +462,10 @@ function criarCardPeca(item, dentroDaPasta, pasta = null) {
     info.appendChild(retirar);
   }
 
+  const editar = document.createElement("button");
+editar.textContent = "Editar linha";
+editar.onclick = () => editarLinha(item);
+info.appendChild(editar);
   const remover = document.createElement("button");
   remover.textContent = "Remover";
   remover.onclick = () => removerItem(item.id);
@@ -458,6 +475,50 @@ function criarCardPeca(item, dentroDaPasta, pasta = null) {
   card.append(img, info);
 
   return card;
+}
+async function editarLinha(item) {
+  const opcoes = ["Fina", "Média", "Grossa"];
+
+  const escolha = prompt(
+    `Escolha a espessura da linha:\n
+1 - Fina
+2 - Média
+3 - Grossa
+4 - Outra`,
+    opcoes.includes(item.linha) ? opcoes.indexOf(item.linha) + 1 : 4
+  );
+
+  if (escolha === null) return;
+
+  let novaLinha;
+
+  if (escolha === "1") novaLinha = "Fina";
+  else if (escolha === "2") novaLinha = "Média";
+  else if (escolha === "3") novaLinha = "Grossa";
+  else if (escolha === "4") {
+    novaLinha = prompt("Digite o tipo de linha:");
+
+    if (novaLinha === null || !novaLinha.trim()) return;
+
+    novaLinha = novaLinha.trim();
+  } else {
+    alert("Opção inválida.");
+    return;
+  }
+
+  try {
+    await db.collection("users")
+      .doc(userId)
+      .collection("items")
+      .doc(item.id)
+      .update({ linha: novaLinha });
+
+    await carregarItens();
+
+  } catch (error) {
+    console.error(error);
+    alert("Não foi possível editar a linha.");
+  }
 }
 
 /* ABRIR PASTA */
