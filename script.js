@@ -79,6 +79,27 @@ if (lixeira) {
 }
 /* PEÇAS */
 
+async function carregarItens() {
+  if (!userId) return;
+
+  try {
+    const snapshot = await db.collection("users")
+      .doc(userId)
+      .collection("items")
+      .get();
+
+    itens = snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    }));
+
+    mostrarConteudoInicio();
+
+  } catch (error) {
+    console.error("Erro ao carregar peças:", error);
+    throw error;
+  }
+}
 
 async function carregarLinhas() {
   if (!userId) return;
