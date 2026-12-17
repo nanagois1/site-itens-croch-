@@ -815,6 +815,64 @@ formLinha.addEventListener("submit", async e => {
   }
 });
 
+/* SALVAR PEÇA */
+
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+
+  if (!userId) return;
+
+  const arquivo = document.getElementById("image").files[0];
+  const selecao = campoLinha.value;
+
+  const linha = selecao === "Outra"
+    ? campoOutraLinha.value.trim()
+    : selecao;
+
+  if (!arquivo || !linha) {
+    alert("Preencha todos os campos.");
+    return;
+  }
+
+  const cor = document.getElementById("cor").value.trim();
+  const link = document.getElementById("link").value.trim();
+
+  const leitor = new FileReader();
+
+  leitor.onload = async () => {
+    try {
+      await db.collection("users")
+        .doc(userId)
+        .collection("items")
+        .add({
+          image: leitor.result,
+          linha,
+          cor,
+          link,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+      form.reset();
+      campoOutraLinha.style.display = "none";
+      campoOutraLinha.required = false;
+
+      await carregarItens();
+
+      alert("Peça adicionada com sucesso!");
+
+    } catch (error) {
+      console.error(error);
+      alert("Não foi possível salvar a peça.");
+    }
+  };
+
+  leitor.onerror = () => {
+    alert("Não foi possível carregar a imagem.");
+  };
+
+  leitor.readAsDataURL(arquivo);
+});
+
 /* SAIR */
 
 function logout() {
