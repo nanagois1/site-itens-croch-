@@ -32,12 +32,13 @@ auth.onAuthStateChanged(async user => {
     }
 
     await Promise.all([
-      carregarItens(),
-      carregarLinhas(),
-      carregarPastas()
-      configurarLixeiraLinhas();
-    ]);
+  carregarItens(),
+  carregarLinhas(),
+  carregarPastas()
+]);
 
+configurarLixeiraLinhas();
+    
     const pagina = localStorage.getItem("paginaAtual") || "inicio";
     mostrarPagina(pagina);
 
@@ -76,12 +77,6 @@ if (lixeira) {
   lixeira.style.display = pagina === "linhas" ? "grid" : "none";
 }
 }
-const lixeira = document.getElementById("botaoLixeiraLinhas");
-
-if (lixeira) {
-  lixeira.style.display = pagina === "linhas" ? "grid" : "none";
-}
-
 /* PEÇAS */
 
 
